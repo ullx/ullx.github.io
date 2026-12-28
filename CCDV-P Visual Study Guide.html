@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>CCDV-P Visual Study Guide — Dec 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            accent: {
+              DEFAULT: '#d97757',
+              hover: '#c56647',
+              soft: 'rgba(217, 119, 87, 0.14)',
+              border: 'rgba(217, 119, 87, 0.35)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .safe-top { padding-top: env(safe-area-inset-top); }
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeUp 0.18s ease-out forwards; }
+    .svg-diagram { width: 100%; height: auto; display: block; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-accent selection:text-white">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 safe-top">
+    <div class="max-w-2xl mx-auto px-4 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="switchTab('overview')" class="flex items-center gap-2.5 text-left focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-accent-soft border border-accent-border flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold leading-tight text-white">CCDV-P Visual Study Guide</div>
+            <div class="text-[11px] text-zinc-400 font-medium">v1.0 Blueprint • Dec 2026 Docs</div>
+          </div>
+        </button>
+        <span id="header-progress-pill" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] font-semibold text-zinc-300">
+          0 / 8 Read
+        </span>
+      </div>
+      <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-accent to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 pb-28">
+
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview" class="space-y-4 animate-in">
+      <div class="rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 p-4 sm:p-5 relative overflow-hidden">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-accent mb-1">Anthropic CCDV-P v1.0</p>
+        <h1 class="text-lg sm:text-xl font-bold text-white leading-snug mb-1.5">Study one architecture diagram instead of doom scrolling.</h1>
+        <p class="text-xs text-zinc-400 leading-relaxed mb-3.5">
+          Clean, verified visual guide covering all 8 official domains from the December 2026 Anthropic Platform Docs. Notes auto-save locally in your browser.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button type="button" onclick="openRandomUnread()" class="flex-1 py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <span>⚡ Quick Read (Unread)</span>
+          </button>
+          <button type="button" onclick="switchTab('cheatsheet')" class="py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs sm:text-sm transition">
+            Cheat Sheet
+          </button>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="overview-search" type="text" oninput="renderOverview()" placeholder="Search domains, concepts, headers (e.g. MCP, Vault, 5.6)..."
+          class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent transition" />
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="overview-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Domain Cards -->
+      <div id="domain-cards" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
+        <span>Saved locally • Offline ready</span>
+        <button type="button" onclick="resetProgress()" class="hover:text-rose-400 transition">Reset Read Status</button>
+      </div>
+    </section>
+
+    <!-- DOMAIN DETAIL VIEW -->
+    <section id="tab-detail" class="hidden space-y-4 animate-in">
+      <!-- Populated dynamically -->
+    </section>
+
+    <!-- DIAGRAMS GALLERY TAB -->
+    <section id="tab-diagrams" class="hidden space-y-4 animate-in">
+      <div>
+        <h2 class="text-lg font-bold text-white">Architecture Diagrams</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Tap any diagram to zoom in full screen.</p>
+      </div>
+      <div id="diagrams-gallery" class="grid grid-cols-1 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- CHEAT SHEET TAB -->
+    <section id="tab-cheatsheet" class="hidden space-y-4 animate-in">
+      <div>
+        <h2 class="text-lg font-bold text-white">CCDV-P v1.0 Cheat Sheet</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Blueprint weights, primary primitives, and key December 2026 headers &amp; APIs.</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 text-center">
+          <div class="text-base font-bold text-white">70</div>
+          <div class="text-[11px] text-zinc-400">Items (60 scored)</div>
+        </div>
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 text-center">
+          <div class="text-base font-bold text-white">120 min</div>
+          <div class="text-[11px] text-zinc-400">Duration</div>
+        </div>
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 text-center">
+          <div class="text-base font-bold text-accent">720/1000</div>
+          <div class="text-[11px] text-zinc-400">Pass Score</div>
+        </div>
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 text-center">
+          <div class="text-base font-bold text-emerald-400">12 mo</div>
+          <div class="text-[11px] text-zinc-400">Validity</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[540px]">
+          <thead>
+            <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400">
+              <th class="py-3 px-3.5 font-semibold">Domain</th>
+              <th class="py-3 px-2 font-semibold text-center">Wt</th>
+              <th class="py-3 px-3 font-semibold">Primary Primitives</th>
+              <th class="py-3 px-3.5 font-semibold">Key Dec 2026 Headers / Models / APIs</th>
+            </tr>
+          </thead>
+          <tbody id="cheatsheet-tbody" class="divide-y divide-zinc-800/80 text-xs">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SAVED (BOOKMARKS) TAB -->
+    <section id="tab-saved" class="hidden space-y-4 animate-in">
+      <div>
+        <h2 class="text-lg font-bold text-white">Saved Domains</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Bookmarked domains pinned for quick review.</p>
+      </div>
+      <div id="saved-list" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- NOTES INDEX TAB -->
+    <section id="tab-notes" class="hidden space-y-4 animate-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Notes Index</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Search, filter, edit, or export your saved study notes across D1–D8.</p>
+        </div>
+        <button type="button" onclick="openExportModal()" class="shrink-0 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition">
+          <span class="text-accent">↓</span> Export
+        </button>
+      </div>
+
+      <div class="relative">
+        <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="notes-search" type="text" oninput="renderNotesIndex()" placeholder="Search notes by keyword, tag, or domain..."
+          class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent transition" />
+      </div>
+
+      <div id="notes-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="notes-list" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar (5 Tabs) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 safe-bottom">
+    <div class="max-w-2xl mx-auto px-2 pt-2 grid grid-cols-5 gap-1">
+      <button type="button" onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-accent transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="text-[10px] font-semibold">Overview</span>
+      </button>
+      <button type="button" onclick="switchTab('diagrams')" id="nav-diagrams" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="text-[10px] font-semibold">Diagrams</span>
+      </button>
+      <button type="button" onclick="switchTab('cheatsheet')" id="nav-cheatsheet" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="text-[10px] font-semibold">Cheat Sheet</span>
+      </button>
+      <button type="button" onclick="switchTab('saved')" id="nav-saved" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span class="text-[10px] font-semibold">Saved</span>
+      </button>
+      <button type="button" onclick="switchTab('notes')" id="nav-notes" class="nav-btn relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <div class="relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span id="nav-notes-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px] font-semibold">Notes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Zoom Modal -->
+  <div id="zoom-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col p-4 safe-top safe-bottom">
+    <div class="flex items-center justify-between gap-2 pb-3">
+      <div id="zoom-title" class="text-sm font-bold text-white truncate">Architecture Diagram</div>
+      <button type="button" onclick="closeZoom()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white shrink-0">Close ✕</button>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center rounded-2xl bg-zinc-900 border border-zinc-800 p-3">
+      <div id="zoom-content" class="w-full max-w-4xl"></div>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="edit-note-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-3 safe-bottom">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="edit-note-modal-title" class="text-sm font-bold text-white truncate">Edit Note</h3>
+        <button type="button" onclick="closeEditNoteModal()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">Close ✕</button>
+      </div>
+      <input id="edit-note-tag" type="text" placeholder="Optional title or tag..."
+        class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent" />
+      <textarea id="edit-note-body" rows="6" placeholder="Write your study note..."
+        class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent resize-y leading-relaxed"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditNoteModal()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300">Cancel</button>
+        <button type="button" onclick="saveNoteFromModal()" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-xs font-semibold text-white">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Notes Modal -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-white">Export Study Notes</h3>
+        <button type="button" onclick="closeExportModal()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">Close ✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">Back up all saved CCDV-P notes as Markdown or JSON for GitHub/GitLab.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="downloadNotes('md')" class="py-2.5 px-3 rounded-xl bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition">Download .md</button>
+        <button type="button" onclick="downloadNotes('json')" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-100 transition">Download .json</button>
+        <button type="button" onclick="copyNotes('md')" class="py-2.5 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300 transition">Copy Markdown</button>
+        <button type="button" onclick="copyNotes('json')" class="py-2.5 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300 transition">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 8 OFFICIAL CCDV-P v1.0 DOMAINS (DECEMBER 2026)
+    // =========================================================================
+    const DOMAINS = [
+      {
+        id: 'D1',
+        title: 'Advanced Agent Architecture & Orchestration',
+        weight: 16,
+        primitives: 'Agent, Environment, Session, Events',
+        keyHeaders: 'managed-agents-2026-04-01 • multiagent_20261001',
+        summary: 'Decoupled Brain (stateless harness), Hands (ephemeral sandboxes & MCP proxy + vault), and Session (durable append-only event log). Supersedes legacy Dec 2024 building-effective-agents guidance.',
+        concepts: [
+          {
+            heading: 'Supersedes Dec 2024 Guidance',
+            body: 'The older Dec 2024 "building-effective-agents" post is superseded by Claude Managed Agents for production systems. Build on decoupled primitives instead of single-container monolithic loops.'
+          },
+          {
+            heading: 'Brain / Hands / Session Decoupling',
+            body: 'Use beta header managed-agents-2026-04-01: stateless Brain (agent harness), ephemeral Hands (sandboxes + MCP proxy + Vault), and Session (durable append-only event log).'
+          },
+          {
+            heading: 'Four Core Primitives',
+            body: 'Agent (model, system prompt, tools, MCP, skills), Environment (cloud or self-hosted sandbox), Session (running instance + event log), and Events (SSE turns, tool results, status).'
+          },
+          {
+            heading: 'Multiagent Orchestration (multiagent_20261001)',
+            body: 'Coordinate specialists using Subagents (isolated threads), Dynamic Workflows (parallel background runs), and the advisor thread (equal or higher capability model consulting the primary thread).'
+          }
+        ],
+        trap: 'Citing the outdated Dec 2024 single-container "pet" loop or keeping tool credentials inside the harness container.',
+        instinct: 'Decouple Brain, Hands, and Session using managed-agents-2026-04-01 and orchestrate specialists with Subagents, Dynamic Workflows, and advisor.',
+        docs: [
+          { label: 'Anthropic: Scaling Managed Agents', url: 'https://www.anthropic.com/research/managed-agents' },
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' },
+          { label: 'Multiagent Orchestration Docs', url: 'https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="260" rx="14" fill="#111115"/>
+          <rect x="24" y="42" width="176" height="110" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="2"/>
+          <text x="112" y="68" fill="#d97757" font-size="10" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">BRAIN (STATELESS)</text>
+          <text x="112" y="90" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Agent Harness</text>
+          <text x="112" y="110" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Subagents • Workflows</text>
+          <text x="112" y="128" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">advisor thread</text>
+          <rect x="24" y="182" width="388" height="58" rx="10" fill="#18181b" stroke="#10b981" stroke-width="1.8"/>
+          <text x="218" y="207" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">SESSION (Durable Append-Only Event Log)</text>
+          <text x="218" y="225" fill="#a1a1aa" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">getEvents() • emitEvent() • SSE Stream</text>
+          <rect x="240" y="22" width="416" height="142" rx="12" fill="rgba(217,119,87,0.06)" stroke="#d97757" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <text x="448" y="40" fill="#d97757" font-size="9.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">HANDS — EPHEMERAL SANDBOXES &amp; MCP PROXY</text>
+          <rect x="260" y="54" width="176" height="92" rx="8" fill="#1c1c24" stroke="#3f3f46" stroke-width="1.5"/>
+          <text x="348" y="82" fill="#f4f4f5" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Sandbox</text>
+          <text x="348" y="102" fill="#a1a1aa" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Bash • Files • Code Exec</text>
+          <text x="348" y="122" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Zero secrets inside</text>
+          <rect x="458" y="54" width="176" height="92" rx="8" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="546" y="82" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">MCP Proxy + Vault</text>
+          <text x="546" y="102" fill="#a1a1aa" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">OAuth / External APIs</text>
+          <text x="546" y="122" fill="#34d399" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">multiagent_20261001</text>
+          <rect x="434" y="182" width="222" height="58" rx="10" fill="#18181b" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="545" y="207" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">4 Core Primitives</text>
+          <text x="545" y="225" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Agent • Env • Session • Events</text>
+          <path d="M200 98 L254 98" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a1)"/>
+          <path d="M112 152 L112 176" stroke="#10b981" stroke-width="1.8" fill="none" marker-end="url(#a1)"/>
+          <path d="M436 100 L452 100" stroke="#60a5fa" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+        </svg>`
+      },
+      {
+        id: 'D2',
+        title: 'Resilient Execution & Failure Recovery',
+        weight: 14,
+        primitives: 'wake(sessionId), getSession(id)',
+        keyHeaders: 'provision({resources}) • Resumable Messages',
+        summary: 'Pets vs. Cattle recovery for both harnesses and containers, Resumable Messages, async & idempotent tools, and circuit breakers.',
+        concepts: [
+          {
+            heading: 'Pets vs. Cattle Recovery',
+            body: 'If a stateless harness dies, a replacement harness calls wake(sessionId) and getSession(id) to resume cleanly from the last durable event.'
+          },
+          {
+            heading: 'Sandbox Reinitialization',
+            body: 'Container crashes surface as standard tool-call errors. Catch the error and call provision({resources}) to boot a fresh ephemeral environment without losing session state.'
+          },
+          {
+            heading: 'Resumable Messages & Async Tools',
+            body: 'Use Resumable Messages and async tools for long-running external jobs so disconnects never drop turns or corrupt state.'
+          },
+          {
+            heading: 'Idempotency & Circuit Breakers',
+            body: 'Require idempotency keys on all mutating tool calls. Retry only transient 429/5xx errors with exponential backoff + jitter and wrap unstable APIs in circuit breakers.'
+          }
+        ],
+        trap: 'Assuming a container crash kills the entire user session, or blindly retrying non-idempotent write tools.',
+        instinct: 'Treat harnesses and sandboxes as cattle: resume via wake(sessionId) + getSession(id), replace containers via provision({resources}), and use idempotent async tools.',
+        docs: [
+          { label: 'Anthropic: Scaling Managed Agents', url: 'https://www.anthropic.com/research/managed-agents' },
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 240" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="240" rx="14" fill="#111115"/>
+          <rect x="24" y="42" width="150" height="68" rx="10" fill="#1c1c24" stroke="#f43f5e" stroke-width="1.8"/>
+          <text x="99" y="70" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Harness Crash</text>
+          <text x="99" y="90" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">No local state lost</text>
+          <rect x="208" y="42" width="218" height="68" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.8"/>
+          <text x="317" y="70" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">New Harness Wakes</text>
+          <text x="317" y="90" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">wake(sessionId) + getSession(id)</text>
+          <rect x="460" y="42" width="196" height="68" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="558" y="70" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Async &amp; Idempotent</text>
+          <text x="558" y="90" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Resumable • Circuit Breakers</text>
+          <rect x="24" y="138" width="196" height="68" rx="10" fill="#1c1c24" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="122" y="166" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Container Crash</text>
+          <text x="122" y="186" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Surfaces as tool-call error</text>
+          <rect x="256" y="138" width="400" height="68" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="456" y="166" fill="#d97757" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">provision({resources})</text>
+          <text x="456" y="186" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Fresh sandbox spun up • Session log intact</text>
+          <path d="M174 76 L202 76" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a2)"/>
+          <path d="M426 76 L454 76" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a2)"/>
+          <path d="M220 172 L250 172" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a2)"/>
+        </svg>`
+      },
+      {
+        id: 'D3',
+        title: 'Context Management & Long-Horizon State',
+        weight: 14,
+        primitives: 'External Session Log, Compaction',
+        keyHeaders: 'getEvents() slices • Thinking Block Validity',
+        summary: 'Store durable history outside the context window, slice with getEvents(), apply server-side compaction modes, and keep thinking blocks valid.',
+        concepts: [
+          {
+            heading: 'External Session Log (getEvents())',
+            body: 'The Session log is NOT Claude’s context window. Keep full history externally and fetch positional slices via getEvents() to assemble each turn.'
+          },
+          {
+            heading: 'Server-Side Compaction Modes',
+            body: 'Use on-demand compaction, keep recent turns, background compaction, or threshold compaction as conversations grow.'
+          },
+          {
+            heading: 'Keeping Thinking Blocks Valid',
+            body: 'When trimming or compacting multi-turn histories, preserve thinking block signatures and tool_use/tool_result pairs so requests stay valid.'
+          },
+          {
+            heading: 'Prompt Cache Alignment',
+            body: 'Keep static system instructions, tool schemas, and compacted prefixes byte-identical at the start of the prompt for high cache hit rates.'
+          }
+        ],
+        trap: 'Dropping required thinking blocks during manual context trimming or placing dynamic timestamps before static instructions.',
+        instinct: 'Keep the append-only log external, slice via getEvents(), use server-side compaction, and align static prefixes for prompt caching.',
+        docs: [
+          { label: 'Anthropic: Scaling Managed Agents', url: 'https://www.anthropic.com/research/managed-agents' },
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="220" rx="14" fill="#111115"/>
+          <rect x="24" y="40" width="190" height="140" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.8"/>
+          <text x="119" y="70" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">External Session Log</text>
+          <text x="119" y="96" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Event 1 .. Event N</text>
+          <text x="119" y="120" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Outside context window</text>
+          <text x="119" y="150" fill="#34d399" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">getEvents(start, end)</text>
+          <rect x="250" y="40" width="190" height="140" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="345" y="70" fill="#d97757" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Server-Side Compaction</text>
+          <text x="345" y="96" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">On-demand • Keep recent</text>
+          <text x="345" y="116" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Background • Threshold</text>
+          <text x="345" y="148" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Thinking blocks kept valid</text>
+          <rect x="476" y="40" width="180" height="140" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="566" y="70" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Claude Context</text>
+          <text x="566" y="96" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">1. Static Prefix (Cached)</text>
+          <text x="566" y="118" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">2. Compacted History</text>
+          <text x="566" y="140" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">3. Active Recent Turns</text>
+          <path d="M214 110 L244 110" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a3)"/>
+          <path d="M440 110 L470 110" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a3)"/>
+        </svg>`
+      },
+      {
+        id: 'D4',
+        title: 'Security, Vaults & Trust Boundaries',
+        weight: 12,
+        primitives: 'Vaults, MCP Tunnels, WIF',
+        keyHeaders: 'mcp-tunnels-2026-06-22 • 3-Layer Encryption',
+        summary: 'Keep secrets outside sandboxes in Vaults, use Git remote token injection, secure private VPC servers with MCP Tunnels, and know ZDR/HIPAA rules.',
+        concepts: [
+          {
+            heading: 'Vaults Outside Sandboxes',
+            body: 'Store OAuth tokens and API keys in Vaults accessed strictly by the MCP proxy so neither the sandbox nor the harness handles raw credentials.'
+          },
+          {
+            heading: 'Git Remote Token Injection',
+            body: 'Inject Git credentials only via Git remote injection during sandbox initialization rather than baking secrets into container images.'
+          },
+          {
+            heading: 'MCP Tunnels (mcp-tunnels-2026-06-22)',
+            body: 'Reach private VPC MCP servers via cloudflared + Anthropic proxy with zero inbound ports and 3-layer encryption: outer mTLS, inner TLS, and per-server OAuth.'
+          },
+          {
+            heading: 'WIF & ZDR / HIPAA Eligibility',
+            body: 'Use Workload Identity Federation (WIF) for short-lived tokens. Note: cloud Managed Agents is stateful (not ZDR/HIPAA eligible); self-hosted supports Legacy ZDR.'
+          }
+        ],
+        trap: 'Embedding Git tokens inside sandbox images or assuming cloud Managed Agents is ZDR/HIPAA eligible.',
+        instinct: 'Keep credentials in Vaults, enforce 3-layer MCP Tunnels + WIF, and use self-hosted Managed Agents for Legacy ZDR requirements.',
+        docs: [
+          { label: 'MCP Tunnels Overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-platform/overview' },
+          { label: 'MCP Tunnels Security', url: 'https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/security' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="220" rx="14" fill="#111115"/>
+          <rect x="20" y="42" width="136" height="106" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="88" y="76" fill="#d97757" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Sandbox</text>
+          <text x="88" y="98" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">No raw secrets</text>
+          <text x="88" y="118" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">WIF + Git injection</text>
+          <rect x="186" y="42" width="144" height="106" rx="10" fill="#1c1c24" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="258" y="76" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Vault &amp; Proxy</text>
+          <text x="258" y="98" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">OAuth token fetch</text>
+          <text x="258" y="118" fill="#34d399" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">1. Outer mTLS</text>
+          <rect x="360" y="42" width="142" height="106" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="431" y="76" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">cloudflared</text>
+          <text x="431" y="98" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Outbound only</text>
+          <text x="431" y="118" fill="#34d399" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">2. Inner TLS</text>
+          <rect x="532" y="42" width="128" height="106" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.8"/>
+          <text x="596" y="76" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Private MCP</text>
+          <text x="596" y="98" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Enterprise VPC</text>
+          <text x="596" y="118" fill="#34d399" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">3. OAuth</text>
+          <rect x="20" y="168" width="640" height="32" rx="8" fill="#18181b" stroke="#f43f5e" stroke-width="1.2"/>
+          <text x="340" y="188" fill="#fb7185" font-size="9.5" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">Cloud Managed Agents is stateful (not ZDR/HIPAA) • Self-hosted supports Legacy ZDR</text>
+          <path d="M156 95 L180 95" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a4)"/>
+          <path d="M330 95 L354 95" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a4)"/>
+          <path d="M502 95 L526 95" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a4)"/>
+        </svg>`
+      },
+      {
+        id: 'D5',
+        title: 'Performance, Cost & Model Optimization',
+        weight: 12,
+        primitives: 'Lazy Provisioning, Budgets, Effort',
+        keyHeaders: 'Fable 5.2 • Opus 5.6 • Sonnet 5.6 • Haiku 5.5',
+        summary: 'Cut TTFT via lazy container provisioning (~60% p50, >90% p95), enable 1-hour prompt caching for Batch API, and route across Claude 5.x models.',
+        concepts: [
+          {
+            heading: 'Lazy Container Provisioning',
+            body: 'Boot sandboxes only when a tool call requires execution—cutting p50 TTFT by ~60% and p95 TTFT by >90%.'
+          },
+          {
+            heading: '1-Hour Prompt Caching for Batch API',
+            body: 'Message Batches can outlast default 5-minute TTLs. Enable 1-hour prompt caching so shared prefixes stay warm across async batches.'
+          },
+          {
+            heading: 'Claude 5.x Model Lineup',
+            body: 'Route workloads across Haiku 5.5 (fast/bulk), Sonnet 5.6 (balanced coding/tools), Opus 5.6 (deep reasoning), and Fable 5.2 (frontier synthesis).'
+          },
+          {
+            heading: 'Budgets, Adaptive Thinking & Effort',
+            body: 'Cap runaway loops with Task & Session Budgets and tune adaptive thinking plus per-message effort dynamically.'
+          }
+        ],
+        trap: 'Using 5-minute prompt caching for async Batch API jobs or eagerly booting heavy containers on text-only turns.',
+        instinct: 'Provision lazily, use 1-hour caching for Batch API, route across Claude 5.x models, and set Task & Session Budgets.',
+        docs: [
+          { label: 'Message Batches API Docs', url: 'https://platform.claude.com/docs/en/build-with-claude/batch-processing' },
+          { label: 'Anthropic: Scaling Managed Agents', url: 'https://www.anthropic.com/research/managed-agents' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="220" rx="14" fill="#111115"/>
+          <rect x="24" y="34" width="196" height="152" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="122" y="58" fill="#d97757" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Claude 5.x Routing</text>
+          <text x="122" y="84" fill="#34d399" font-size="10" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">Haiku 5.5 (Fast)</text>
+          <text x="122" y="108" fill="#93c5fd" font-size="10" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">Sonnet 5.6 (Balanced)</text>
+          <text x="122" y="132" fill="#fbbf24" font-size="10" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">Opus 5.6 (Reasoning)</text>
+          <text x="122" y="156" fill="#e4e4e7" font-size="10" font-weight="600" text-anchor="middle" font-family="Inter,sans-serif">Fable 5.2 (Frontier)</text>
+          <rect x="250" y="34" width="196" height="70" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.5"/>
+          <text x="348" y="60" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Lazy Provisioning</text>
+          <text x="348" y="80" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">~60% p50 • &gt;90% p95 TTFT</text>
+          <rect x="250" y="116" width="196" height="70" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="348" y="142" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Batch + 1-Hr Cache</text>
+          <text x="348" y="162" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Warm across async queues</text>
+          <rect x="476" y="34" width="180" height="152" rx="10" fill="#1c1c24" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="566" y="60" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Cost Controls</text>
+          <text x="566" y="92" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Task &amp; Session Budgets</text>
+          <text x="566" y="118" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Adaptive Thinking</text>
+          <text x="566" y="144" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Per-Message Effort</text>
+          <path d="M220 70 L244 70" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a5)"/>
+          <path d="M220 150 L244 150" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a5)"/>
+          <path d="M446 110 L470 110" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a5)"/>
+        </svg>`
+      },
+      {
+        id: 'D6',
+        title: 'Observability, Tracing & Incident Response',
+        weight: 12,
+        primitives: 'OpenTelemetry, SSE Deltas, Replay',
+        keyHeaders: 'Usage & Cost API • Compliance API • Webhooks',
+        summary: 'Instrument sessions with OpenTelemetry, Usage & Cost Analytics API, Compliance API, SSE deltas, getEvents() replay, and Admin API webhooks.',
+        concepts: [
+          {
+            heading: 'OpenTelemetry & SSE Deltas',
+            body: 'Export span trees covering parent sessions, subagent turns, tool latencies, and live SSE streaming deltas.'
+          },
+          {
+            heading: 'Usage & Cost Analytics API',
+            body: 'Track per-model, per-workspace token usage, cache read/write ratios, and spend anomalies programmatically.'
+          },
+          {
+            heading: 'Compliance API',
+            body: 'Pull enterprise governance and audit logs separately from operational metrics for security reviews.'
+          },
+          {
+            heading: 'getEvents() Replay & Admin Webhooks',
+            body: 'Debug incidents deterministically via getEvents() slice replay and wire Admin API webhooks for real-time budget/lifecycle alerts.'
+          }
+        ],
+        trap: 'Relying solely on ad-hoc console logs with no durable replay or mixing Compliance auditing into operational dashboards.',
+        instinct: 'Combine OpenTelemetry, SSE deltas, getEvents() replay, Usage & Cost Analytics API, Compliance API, and Admin API webhooks.',
+        docs: [
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="210" rx="14" fill="#111115"/>
+          <rect x="24" y="66" width="136" height="78" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="92" y="100" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Managed Agent</text>
+          <text x="92" y="118" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">SSE Deltas &amp; Events</text>
+          <rect x="196" y="34" width="212" height="64" rx="8" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="302" y="60" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">OpenTelemetry Tracing</text>
+          <text x="302" y="78" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Spans • getEvents() Replay</text>
+          <rect x="196" y="112" width="212" height="64" rx="8" fill="#1c1c24" stroke="#10b981" stroke-width="1.5"/>
+          <text x="302" y="138" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Analytics &amp; Compliance</text>
+          <text x="302" y="156" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Usage/Cost API • Compliance API</text>
+          <rect x="446" y="66" width="210" height="78" rx="10" fill="#1c1c24" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="551" y="100" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Admin API Webhooks</text>
+          <text x="551" y="118" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Alerts &amp; Lifecycle Events</text>
+          <path d="M160 92 L190 66" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a6)"/>
+          <path d="M160 118 L190 144" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a6)"/>
+          <path d="M408 66 L440 92" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a6)"/>
+          <path d="M408 144 L440 118" stroke="#d97757" stroke-width="1.6" fill="none" marker-end="url(#a6)"/>
+        </svg>`
+      },
+      {
+        id: 'D7',
+        title: 'Tooling, MCP & Agent Skills',
+        weight: 10,
+        primitives: 'Built-in Tools, Remote MCP, Skills',
+        keyHeaders: 'Strict Tool Use • Programmatic Calls',
+        summary: 'Built-in tools with domain allowlist/blocklist, remote MCP servers, Agent Skills, structured outputs, strict tool use, and programmatic tool calling.',
+        concepts: [
+          {
+            heading: 'Built-in Tools & Domain Filtering',
+            body: 'Configure Bash, File ops, and Web fetch/search with explicit domain allowlists and blocklists to restrict egress.'
+          },
+          {
+            heading: 'Remote MCP Servers',
+            body: 'Connect versioned remote MCP servers behind the proxy + Vault layer for clean external tool integration.'
+          },
+          {
+            heading: 'Agent Skills',
+            body: 'Package reusable domain instructions, scripts, and references as Agent Skills loaded on demand.'
+          },
+          {
+            heading: 'Strict Tool Use & Programmatic Calls',
+            body: 'Use structured outputs and strict tool use for guaranteed JSON schema compliance, plus programmatic tool calling for multi-step batching.'
+          }
+        ],
+        trap: 'Allowing unrestricted web fetch without allowlists or parsing free-form prose when strict tool use is available.',
+        instinct: 'Enforce domain allowlists/blocklists, package workflows as Agent Skills, use strict tool schemas, and batch loops programmatically.',
+        docs: [
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="210" rx="14" fill="#111115"/>
+          <rect x="24" y="46" width="146" height="118" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="97" y="76" fill="#d97757" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Built-in Tools</text>
+          <text x="97" y="102" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Bash • Files • Web</text>
+          <text x="97" y="126" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Allowlist / Blocklist</text>
+          <rect x="192" y="46" width="146" height="118" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="265" y="76" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Remote MCP</text>
+          <text x="265" y="102" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Versioned Tools</text>
+          <text x="265" y="126" fill="#34d399" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Proxy + Vault</text>
+          <rect x="360" y="46" width="146" height="118" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.8"/>
+          <text x="433" y="76" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Agent Skills</text>
+          <text x="433" y="102" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Reusable Playbooks</text>
+          <text x="433" y="126" fill="#a1a1aa" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Loaded On Demand</text>
+          <rect x="528" y="46" width="128" height="118" rx="10" fill="#1c1c24" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="592" y="76" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Strictness</text>
+          <text x="592" y="102" fill="#e4e4e7" font-size="9.2" text-anchor="middle" font-family="Inter,sans-serif">Structured Output</text>
+          <text x="592" y="126" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Programmatic Calls</text>
+          <path d="M170 105 L186 105" stroke="#d97757" stroke-width="1.5" fill="none" marker-end="url(#a7)"/>
+          <path d="M338 105 L354 105" stroke="#d97757" stroke-width="1.5" fill="none" marker-end="url(#a7)"/>
+          <path d="M506 105 L522 105" stroke="#d97757" stroke-width="1.5" fill="none" marker-end="url(#a7)"/>
+        </svg>`
+      },
+      {
+        id: 'D8',
+        title: 'Deployment, Self-Hosting & Fleet Operations',
+        weight: 10,
+        primitives: 'K8s/runc, Cron, CLAUDE.md',
+        keyHeaders: 'Bedrock AgentCore • AWS • GCP • 1P API',
+        summary: 'Self-hosted Kubernetes/runc vs. managed cloud, multi-cloud parity (Claude API, Bedrock AgentCore Runtime, AWS, Google Cloud), scheduled cron deployments, and CLAUDE.md fleet workflows.',
+        concepts: [
+          {
+            heading: 'Self-Hosted Kubernetes / runc',
+            body: 'Run self-hosted Managed Agents on Kubernetes/runc for strict VPC isolation and Legacy ZDR compliance.'
+          },
+          {
+            heading: 'Multi-Cloud Parity',
+            body: 'Compare deployment options across first-party Claude API, Amazon Bedrock (AgentCore Runtime), Claude Platform on AWS, and Google Cloud.'
+          },
+          {
+            heading: 'Scheduled Cron Deployments',
+            body: 'Automate recurring triage, maintenance, and eval jobs with scheduled cron deployments and strict step/budget caps.'
+          },
+          {
+            heading: 'CLAUDE.md Fleet Workflows',
+            body: 'Standardize parallel coding agent fleets using repository CLAUDE.md rules and isolated git worktrees per concurrent agent.'
+          }
+        ],
+        trap: 'Assuming identical ZDR/compliance settings across cloud Managed Agents and self-hosted Kubernetes/runc deployments.',
+        instinct: 'Choose self-hosted K8s/runc for Legacy ZDR, know parity across 1P API / Bedrock AgentCore / AWS / GCP, and govern fleets via CLAUDE.md + cron.',
+        docs: [
+          { label: 'Amazon Bedrock: Managed Agents API', url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-api-reference.html' },
+          { label: 'Claude Managed Agents Overview', url: 'https://platform.claude.com/docs/en/managed-agents/overview' }
+        ],
+        svg: `<svg class="svg-diagram" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97757"/></marker></defs>
+          <rect width="680" height="220" rx="14" fill="#111115"/>
+          <rect x="20" y="38" width="166" height="144" rx="10" fill="#1c1c24" stroke="#d97757" stroke-width="1.8"/>
+          <text x="103" y="68" fill="#d97757" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Fleet Control</text>
+          <text x="103" y="94" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">CLAUDE.md Rules</text>
+          <text x="103" y="118" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Scheduled (Cron)</text>
+          <text x="103" y="142" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Git Worktrees</text>
+          <rect x="220" y="38" width="210" height="144" rx="10" fill="#1c1c24" stroke="#10b981" stroke-width="1.8"/>
+          <text x="325" y="68" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Managed Cloud</text>
+          <text x="325" y="94" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Claude API (1P)</text>
+          <text x="325" y="118" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Claude Platform on AWS</text>
+          <text x="325" y="142" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Google Cloud</text>
+          <rect x="464" y="38" width="196" height="144" rx="10" fill="#1c1c24" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="562" y="68" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">Self-Hosted &amp; Bedrock</text>
+          <text x="562" y="96" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Kubernetes / runc</text>
+          <text x="562" y="120" fill="#e4e4e7" font-size="9.5" text-anchor="middle" font-family="Inter,sans-serif">Bedrock AgentCore</text>
+          <text x="562" y="146" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">Legacy ZDR eligible</text>
+          <path d="M186 110 L214 110" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a8)"/>
+          <path d="M430 110 L458 110" stroke="#d97757" stroke-width="1.8" fill="none" marker-end="url(#a8)"/>
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE (SAFE TRY/CATCH)
+    // =========================================================================
+    const STORE_KEY = 'ccdvp_study_state_v1';
+    const NOTES_KEY = 'ccdvp_study_notes_v1';
+
+    let state = { read: [], bookmarks: [] };
+    let notesMap = {};
+    let overviewFilter = 'all'; // all | unread | read | bookmarked
+    let notesFilter = 'ALL';
+    let noteSaveTimer = null;
+    let editingNoteId = null;
+    let armedDeleteId = null;
+    let armedReset = false;
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.read = Array.isArray(parsed.read) ? parsed.read : [];
+          state.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
+        }
+      } catch (e) {
+        state = { read: [], bookmarks: [] };
+      }
+      try {
+        const rawNotes = localStorage.getItem(NOTES_KEY);
+        if (rawNotes) {
+          const parsedNotes = JSON.parse(rawNotes);
+          if (parsedNotes && typeof parsedNotes === 'object') notesMap = parsedNotes;
+        }
+      } catch (e) {
+        notesMap = {};
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeaderProgress();
+    }
+
+    function saveNotesStorage() {
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesMap)); } catch (e) {}
+      updateNotesBadge();
+    }
+
+    function hasNote(id) {
+      const n = notesMap[id];
+      return !!(n && ((n.tag && n.tag.trim()) || (n.body && n.body.trim())));
+    }
+
+    function countNotes() {
+      return DOMAINS.filter(d => hasNote(d.id)).length;
+    }
+
+    function formatHHMM(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    // =========================================================================
+    // HEADER & NAVIGATION
+    // =========================================================================
+    function updateHeaderProgress() {
+      const readCount = state.read.length;
+      const pct = Math.round((readCount / DOMAINS.length) * 100);
+      const pill = document.getElementById('header-progress-pill');
+      const bar = document.getElementById('global-progress-bar');
+      if (pill) pill.textContent = `${readCount} / ${DOMAINS.length} Read`;
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    function updateNotesBadge() {
+      const badge = document.getElementById('nav-notes-badge');
+      const c = countNotes();
+      if (!badge) return;
+      badge.textContent = String(c);
+      if (c > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function switchTab(tab) {
+      const sections = ['overview', 'detail', 'diagrams', 'cheatsheet', 'saved', 'notes'];
+      sections.forEach(s => {
+        const el = document.getElementById(`tab-${s}`);
+        if (el) el.classList.toggle('hidden', s !== tab);
+      });
+
+      const navIds = ['overview', 'diagrams', 'cheatsheet', 'saved', 'notes'];
+      navIds.forEach(id => {
+        const btn = document.getElementById(`nav-${id}`);
+        if (!btn) return;
+        const active = (id === tab) || (tab === 'detail' && id === 'overview');
+        btn.classList.toggle('text-accent', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+
+      if (tab === 'overview') renderOverview();
+      if (tab === 'diagrams') renderDiagrams();
+      if (tab === 'cheatsheet') renderCheatSheet();
+      if (tab === 'saved') renderSaved();
+      if (tab === 'notes') renderNotesIndex();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // OVERVIEW TAB
+    // =========================================================================
+    function setOverviewFilter(f) {
+      overviewFilter = f;
+      renderOverview();
+    }
+
+    function renderOverview() {
+      const filtersEl = document.getElementById('overview-filters');
+      const cardsEl = document.getElementById('domain-cards');
+      const q = ((document.getElementById('overview-search') || {}).value || '').trim().toLowerCase();
+
+      const pills = [
+        { id: 'all', label: 'All (8)' },
+        { id: 'unread', label: 'Unread' },
+        { id: 'read', label: 'Read' },
+        { id: 'bookmarked', label: 'Bookmarked' }
+      ];
+      filtersEl.innerHTML = pills.map(p => {
+        const active = overviewFilter === p.id;
+        return `<button type="button" onclick="setOverviewFilter('${p.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-accent text-white border-accent' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">${p.label}</button>`;
+      }).join('');
+
+      const list = DOMAINS.filter(d => {
+        const isRead = state.read.includes(d.id);
+        const isSaved = state.bookmarks.includes(d.id);
+        if (overviewFilter === 'unread' && isRead) return false;
+        if (overviewFilter === 'read' && !isRead) return false;
+        if (overviewFilter === 'bookmarked' && !isSaved) return false;
+        if (!q) return true;
+        const hay = `${d.id} ${d.title} ${d.summary} ${d.primitives} ${d.keyHeaders} ${d.concepts.map(c => c.heading + ' ' + c.body).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (list.length === 0) {
+        cardsEl.innerHTML = `<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center text-xs text-zinc-400">No domains match your current filter or search.</div>`;
+        return;
+      }
+
+      cardsEl.innerHTML = list.map(d => {
+        const isRead = state.read.includes(d.id);
+        const isSaved = state.bookmarks.includes(d.id);
+        const noted = hasNote(d.id);
+        return `
+          <div class="rounded-2xl bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 p-4 transition space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" onclick="openDetail('${d.id}')" class="flex-1 text-left space-y-1.5 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-accent-soft border border-accent-border text-accent text-[11px] font-bold">${d.id} • ${d.weight}%</span>
+                  ${isRead ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Read</span>' : ''}
+                  ${noted ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold">✎ Has Note</span>' : ''}
+                </div>
+                <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(d.title)}</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(d.summary)}</p>
+              </button>
+              <button type="button" onclick="toggleBookmark('${d.id}', false)" aria-label="Bookmark ${d.id}"
+                class="shrink-0 w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-base transition ${isSaved ? 'text-amber-400 border-amber-500/40' : 'text-zinc-500'}">
+                ${isSaved ? '★' : '☆'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openRandomUnread() {
+      const unread = DOMAINS.filter(d => !state.read.includes(d.id));
+      const pool = unread.length > 0 ? unread : DOMAINS;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openDetail(pick.id);
+    }
+
+    function toggleRead(id) {
+      if (state.read.includes(id)) {
+        state.read = state.read.filter(x => x !== id);
+        showToast(`${id} marked Unread`);
+      } else {
+        state.read.push(id);
+        showToast(`${id} marked Read!`);
+      }
+      saveState();
+      openDetail(id);
+    }
+
+    function toggleBookmark(id, inDetail) {
+      if (state.bookmarks.includes(id)) {
+        state.bookmarks = state.bookmarks.filter(x => x !== id);
+        showToast(`Removed ${id} from Saved`);
+      } else {
+        state.bookmarks.push(id);
+        showToast(`Saved ${id} to bookmarks`);
+      }
+      saveState();
+      if (inDetail) openDetail(id);
+      else {
+        const savedVisible = !document.getElementById('tab-saved').classList.contains('hidden');
+        if (savedVisible) renderSaved();
+        else renderOverview();
+      }
+    }
+
+    function resetProgress() {
+      if (!armedReset) {
+        armedReset = true;
+        showToast('Tap "Reset Read Status" again to confirm');
+        setTimeout(() => { armedReset = false; }, 3000);
+        return;
+      }
+      armedReset = false;
+      state = { read: [], bookmarks: [] };
+      saveState();
+      renderOverview();
+      showToast('Read status cleared');
+    }
+
+    // =========================================================================
+    // DOMAIN DETAIL VIEW
+    // =========================================================================
+    function openDetail(id, scrollToNotes = false) {
+      const d = DOMAINS.find(x => x.id === id);
+      if (!d) return;
+      const isRead = state.read.includes(d.id);
+      const isSaved = state.bookmarks.includes(d.id);
+      const note = notesMap[d.id] || { tag: '', body: '', updatedAt: '' };
+
+      const el = document.getElementById('tab-detail');
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="switchTab('overview')" class="flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+            <span>←</span> All Domains
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleBookmark('${d.id}', true)" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold ${isSaved ? 'text-amber-400 border-amber-500/40' : 'text-zinc-400'}">
+              ${isSaved ? '★ Saved' : '☆ Save'}
+            </button>
+            <button type="button" onclick="toggleRead('${d.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isRead ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400' : 'bg-accent text-white hover:bg-accent-hover'}">
+              ${isRead ? '✓ Read' : 'Mark as Read'}
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-md bg-accent-soft border border-accent-border text-accent text-xs font-bold">${d.id} • ${d.weight}% of Exam</span>
+          <h1 class="text-xl font-bold text-white leading-snug">${escapeHtml(d.title)}</h1>
+          <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(d.summary)}</p>
+        </div>
+
+        <!-- Inline SVG Diagram -->
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Architecture Diagram</span>
+            <button type="button" onclick="openZoom('${d.id}')" class="text-[11px] font-semibold text-accent hover:underline">Tap to Zoom ⤢</button>
+          </div>
+          <div onclick="openZoom('${d.id}')" class="cursor-zoom-in rounded-xl overflow-hidden border border-zinc-800/80">
+            ${d.svg}
+          </div>
+        </div>
+
+        <!-- 4 Core Concepts -->
+        <div class="space-y-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Core Concepts</h2>
+          ${d.concepts.map(c => `
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-1">
+              <h3 class="text-sm font-bold text-white">${escapeHtml(c.heading)}</h3>
+              <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(c.body)}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Exam Trap vs Right Instinct -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">⚠ Exam Trap</div>
+            <p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(d.trap)}</p>
+          </div>
+          <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">✓ Right Instinct</div>
+            <p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(d.instinct)}</p>
+          </div>
+        </div>
+
+        <!-- Official Anthropic Docs Links -->
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Official Anthropic Docs</div>
+          <div class="flex flex-col gap-1.5">
+            ${d.docs.map(doc => `
+              <a href="${doc.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline flex items-center gap-1.5">
+                <span>↗</span> ${escapeHtml(doc.label)}
+              </a>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- My Notes Editor -->
+        <div id="detail-notes-card" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-white">✎ My Notes — ${d.id}</span>
+            <span id="note-save-status" class="text-[11px] text-zinc-500">
+              ${note.updatedAt ? `Saved at ${formatHHMM(note.updatedAt)}` : 'Auto-saves locally'}
+            </span>
+          </div>
+          <input id="detail-note-tag" type="text" value="${escapeHtml(note.tag)}" oninput="scheduleNoteSave('${d.id}')"
+            placeholder="Optional title or tag (e.g., Vault vs Sandbox)..."
+            class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent" />
+          <textarea id="detail-note-body" rows="5" oninput="scheduleNoteSave('${d.id}')"
+            placeholder="Write takeaways, edge cases, or reminders for ${d.id}..."
+            class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent resize-y leading-relaxed">${escapeHtml(note.body)}</textarea>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="deleteNote('${d.id}', true)" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-rose-500/15 border border-zinc-800 hover:border-rose-500/40 text-xs font-semibold text-zinc-400 hover:text-rose-400 transition">
+              Clear / Delete
+            </button>
+            <button type="button" onclick="saveDetailNote('${d.id}', true)" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition">
+              Save Note
+            </button>
+          </div>
+        </div>
+      `;
+
+      switchTab('detail');
+      if (scrollToNotes) {
+        setTimeout(() => {
+          const card = document.getElementById('detail-notes-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
+    }
+
+    // =========================================================================
+    // NOTES LOGIC
+    // =========================================================================
+    function scheduleNoteSave(domainId) {
+      const status = document.getElementById('note-save-status');
+      if (status) status.textContent = 'Saving...';
+      if (noteSaveTimer) clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => saveDetailNote(domainId, false), 600);
+    }
+
+    function saveDetailNote(domainId, toast) {
+      if (noteSaveTimer) {
+        clearTimeout(noteSaveTimer);
+        noteSaveTimer = null;
+      }
+      const tagEl = document.getElementById('detail-note-tag');
+      const bodyEl = document.getElementById('detail-note-body');
+      const status = document.getElementById('note-save-status');
+      if (!bodyEl) return;
+      const tag = (tagEl ? tagEl.value : '').trim();
+      const body = bodyEl.value.trim();
+
+      if (!tag && !body) {
+        delete notesMap[domainId];
+        saveNotesStorage();
+        if (status) status.textContent = 'Cleared';
+        if (toast) showToast(`${domainId} note cleared`);
+        return;
+      }
+
+      const now = new Date().toISOString();
+      notesMap[domainId] = { tag, body, updatedAt: now };
+      saveNotesStorage();
+      if (status) status.textContent = `Saved at ${formatHHMM(now)}`;
+      if (toast) showToast(`${domainId} note saved!`);
+    }
+
+    function deleteNote(domainId, fromDetail) {
+      if (!hasNote(domainId)) {
+        if (fromDetail) {
+          const tagEl = document.getElementById('detail-note-tag');
+          const bodyEl = document.getElementById('detail-note-body');
+          if (tagEl) tagEl.value = '';
+          if (bodyEl) bodyEl.value = '';
+        }
+        showToast('No note to delete');
+        return;
+      }
+      if (armedDeleteId !== domainId) {
+        armedDeleteId = domainId;
+        showToast(`Tap Delete again to remove ${domainId} note`);
+        setTimeout(() => { if (armedDeleteId === domainId) armedDeleteId = null; }, 3000);
+        return;
+      }
+      armedDeleteId = null;
+      delete notesMap[domainId];
+      saveNotesStorage();
+      if (fromDetail) {
+        const tagEl = document.getElementById('detail-note-tag');
+        const bodyEl = document.getElementById('detail-note-body');
+        const status = document.getElementById('note-save-status');
+        if (tagEl) tagEl.value = '';
+        if (bodyEl) bodyEl.value = '';
+        if (status) status.textContent = 'Deleted';
+      } else {
+        renderNotesIndex();
+      }
+      showToast(`${domainId} note deleted`);
+    }
+
+    function setNotesFilter(opt) {
+      notesFilter = opt;
+      renderNotesIndex();
+    }
+
+    function renderNotesIndex() {
+      const pillsEl = document.getElementById('notes-filter-pills');
+      const listEl = document.getElementById('notes-list');
+      const q = ((document.getElementById('notes-search') || {}).value || '').trim().toLowerCase();
+
+      const opts = ['ALL', ...DOMAINS.map(d => d.id)];
+      pillsEl.innerHTML = opts.map(opt => {
+        const active = notesFilter === opt;
+        return `<button type="button" onclick="setNotesFilter('${opt}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-accent text-white border-accent' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">${opt === 'ALL' ? 'All' : opt}</button>`;
+      }).join('');
+
+      const entries = DOMAINS
+        .filter(d => hasNote(d.id))
+        .map(d => ({ domain: d, note: notesMap[d.id] }))
+        .sort((a, b) => (b.note.updatedAt || '').localeCompare(a.note.updatedAt || ''));
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-8 text-center space-y-3">
+            <div class="text-2xl text-accent">✎</div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-white">No notes saved yet</h3>
+              <p class="text-xs text-zinc-400">Add notes inside any domain (D1–D8) and they will be indexed here automatically.</p>
+            </div>
+            <button type="button" onclick="openDetail('D1', true)" class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition">
+              Go to D1 →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = entries.filter(({ domain, note }) => {
+        if (notesFilter !== 'ALL' && domain.id !== notesFilter) return false;
+        if (!q) return true;
+        return `${domain.id} ${domain.title} ${note.tag || ''} ${note.body || ''}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center text-xs text-zinc-400">No notes match your search or domain filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(({ domain, note }) => {
+        const snippet = (note.body || '').length > 180 ? note.body.slice(0, 180) + '…' : (note.body || '');
+        return `
+          <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-accent-soft border border-accent-border text-accent text-[11px] font-bold">${domain.id}</span>
+                <span class="text-xs font-bold text-white">${escapeHtml(domain.title)}</span>
+              </div>
+              <span class="text-[10px] text-zinc-500 shrink-0">${formatHHMM(note.updatedAt)}</span>
+            </div>
+            ${note.tag ? `<div class="text-xs font-semibold text-amber-400">${escapeHtml(note.tag)}</div>` : ''}
+            ${snippet ? `<p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(snippet)}</p>` : ''}
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80">
+              <button type="button" onclick="openDetail('${domain.id}', true)" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 transition">Jump to Topic</button>
+              <button type="button" onclick="openEditNoteModal('${domain.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-accent transition">Edit</button>
+              <button type="button" onclick="deleteNote('${domain.id}', false)" class="px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-rose-500/15 border border-zinc-800 hover:border-rose-500/40 text-[11px] font-semibold text-zinc-400 hover:text-rose-400 transition">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditNoteModal(domainId) {
+      editingNoteId = domainId;
+      const d = DOMAINS.find(x => x.id === domainId);
+      const note = notesMap[domainId] || { tag: '', body: '' };
+      document.getElementById('edit-note-modal-title').textContent = `Edit Note — ${domainId}: ${d ? d.title : ''}`;
+      document.getElementById('edit-note-tag').value = note.tag || '';
+      document.getElementById('edit-note-body').value = note.body || '';
+      document.getElementById('edit-note-modal').classList.remove('hidden');
+    }
+
+    function closeEditNoteModal() {
+      editingNoteId = null;
+      document.getElementById('edit-note-modal').classList.add('hidden');
+    }
+
+    function saveNoteFromModal() {
+      if (!editingNoteId) return;
+      const tag = document.getElementById('edit-note-tag').value.trim();
+      const body = document.getElementById('edit-note-body').value.trim();
+      if (!tag && !body) {
+        delete notesMap[editingNoteId];
+      } else {
+        notesMap[editingNoteId] = { tag, body, updatedAt: new Date().toISOString() };
+      }
+      saveNotesStorage();
+      closeEditNoteModal();
+      renderNotesIndex();
+      showToast('Note updated!');
+    }
+
+    // =========================================================================
+    // EXPORT NOTES
+    // =========================================================================
+    function openExportModal() {
+      if (countNotes() === 0) {
+        showToast('Add a note before exporting');
+        return;
+      }
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function buildExport(format) {
+      const items = DOMAINS.filter(d => hasNote(d.id)).map(d => ({
+        domainId: d.id,
+        title: d.title,
+        weight: `${d.weight}%`,
+        tag: notesMap[d.id].tag || '',
+        body: notesMap[d.id].body || '',
+        updatedAt: notesMap[d.id].updatedAt || ''
+      }));
+      if (format === 'json') {
+        return JSON.stringify({ exam: 'CCDV-P v1.0', exportedAt: new Date().toISOString(), notes: items }, null, 2);
+      }
+      const head = `# CCDV-P Visual Study Guide — My Notes\n\n_Exported: ${new Date().toLocaleString()}_\n\n---\n\n`;
+      const body = items.map(i => `## ${i.domainId}: ${i.title} (${i.weight})\n\n${i.tag ? `**Tag:** ${i.tag}\n\n` : ''}${i.body}\n\n---`).join('\n\n');
+      return head + body + '\n';
+    }
+
+    function downloadNotes(format) {
+      const content = buildExport(format);
+      const blob = new Blob([content], { type: format === 'json' ? 'application/json' : 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ccdvp-study-notes.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeExportModal();
+      showToast(`Downloaded ccdvp-study-notes.${format}`);
+    }
+
+    function copyNotes(format) {
+      const content = buildExport(format);
+      const ta = document.createElement('textarea');
+      ta.value = content;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${format.toUpperCase()} to clipboard`);
+      } catch (e) {
+        showToast('Copy failed — try Download');
+      }
+      document.body.removeChild(ta);
+      closeExportModal();
+    }
+
+    // =========================================================================
+    // DIAGRAMS, CHEAT SHEET, SAVED, ZOOM
+    // =========================================================================
+    function renderDiagrams() {
+      const el = document.getElementById('diagrams-gallery');
+      el.innerHTML = DOMAINS.map(d => `
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-white">${d.id}: ${escapeHtml(d.title)}</span>
+            <button type="button" onclick="openZoom('${d.id}')" class="text-[11px] font-semibold text-accent hover:underline shrink-0">Zoom ⤢</button>
+          </div>
+          <div onclick="openZoom('${d.id}')" class="cursor-zoom-in rounded-xl overflow-hidden border border-zinc-800/80">
+            ${d.svg}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCheatSheet() {
+      const tbody = document.getElementById('cheatsheet-tbody');
+      tbody.innerHTML = DOMAINS.map(d => `
+        <tr onclick="openDetail('${d.id}')" class="hover:bg-zinc-800/60 cursor-pointer transition">
+          <td class="py-3 px-3.5 font-semibold text-white whitespace-nowrap">${d.id}: ${escapeHtml(d.title)}</td>
+          <td class="py-3 px-2 text-center font-bold text-accent">${d.weight}%</td>
+          <td class="py-3 px-3 text-zinc-300">${escapeHtml(d.primitives)}</td>
+          <td class="py-3 px-3.5 text-zinc-400 font-mono text-[11px]">${escapeHtml(d.keyHeaders)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSaved() {
+      const el = document.getElementById('saved-list');
+      const saved = DOMAINS.filter(d => state.bookmarks.includes(d.id));
+      if (saved.length === 0) {
+        el.innerHTML = `<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center text-xs text-zinc-400">No bookmarked domains yet. Tap <strong class="text-zinc-200">☆</strong> on any domain card to save it here.</div>`;
+        return;
+      }
+      el.innerHTML = saved.map(d => `
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 flex items-start justify-between gap-2">
+          <button type="button" onclick="openDetail('${d.id}')" class="flex-1 text-left space-y-1">
+            <div class="text-[11px] font-bold text-accent">${d.id} • ${d.weight}%</div>
+            <div class="text-sm font-bold text-white">${escapeHtml(d.title)}</div>
+            <div class="text-xs text-zinc-400">${escapeHtml(d.summary)}</div>
+          </button>
+          <button type="button" onclick="toggleBookmark('${d.id}', false)" class="shrink-0 w-9 h-9 rounded-xl bg-zinc-950 border border-amber-500/40 text-amber-400 flex items-center justify-center text-base">★</button>
+        </div>
+      `).join('');
+    }
+
+    function openZoom(id) {
+      const d = DOMAINS.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('zoom-title').textContent = `${d.id}: ${d.title}`;
+      document.getElementById('zoom-content').innerHTML = d.svg;
+      document.getElementById('zoom-modal').classList.remove('hidden');
+    }
+
+    function closeZoom() {
+      document.getElementById('zoom-modal').classList.add('hidden');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateHeaderProgress();
+      updateNotesBadge();
+      renderOverview();
+    });
+  </script>
+</body>
+</html>
