@@ -50,6 +50,76 @@
     .svg-diagram { width: 100%; height: auto; display: block; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ai-picker-menu {
+      position: absolute;
+      z-index: 40;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
+      max-height: min(18rem, calc(100vh - 2rem));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.375rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      background: rgba(24, 24, 27, 0.92);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top center;
+      transition: opacity 150ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .ai-picker-menu.is-open { opacity: 1; transform: translateY(0) scale(1); }
+    .ai-picker-menu.opens-above { top: auto; bottom: calc(100% + 0.5rem); transform-origin: bottom center; }
+    .ai-provider-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.6rem;
+      border: 0;
+      border-radius: 0.7rem;
+      background: transparent;
+      color: #e4e4e7;
+      text-align: left;
+      font-size: 0.75rem;
+      transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+    .ai-provider-option:hover,
+    .ai-provider-option:focus-visible { background: rgba(255, 255, 255, 0.07); color: #fff; outline: none; }
+    .ai-provider-option:active { transform: scale(0.985); }
+    .ai-provider-option[aria-selected="true"] { background: rgba(217, 119, 87, 0.14); color: #fff; }
+    .ai-provider-badge {
+      width: 1.65rem;
+      height: 1.65rem;
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.6rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4e4e7;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ai-swipe-hint { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.2rem; color: #a1a1aa; font-size: 0.625rem; white-space: nowrap; }
+    .ai-swipe-hint svg { width: 0.85rem; height: 0.85rem; }
+    .ai-option-check { opacity: 0; transform: scale(0.75); transition: opacity 140ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .ai-provider-option[aria-selected="true"] .ai-option-check { opacity: 1; transform: scale(1); }
+    .ai-choice-pop { animation: aiChoicePop 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes aiChoicePop {
+      0% { opacity: 0.55; transform: scale(0.82); }
+      65% { opacity: 1; transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ai-picker-menu, .ai-provider-option, .ai-option-check { transition: none; }
+      .ai-choice-pop { animation: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-accent selection:text-white">
@@ -752,9 +822,19 @@
     // =========================================================================
     const STORE_KEY = 'ccdvp_study_state_v1';
     const NOTES_KEY = 'ccdvp_study_notes_v1';
+    const AI_PREFERENCES_KEY = 'ccdvp_study_ai_preferences_v1';
+    const AI_PROVIDERS = [
+      { id: 'chatgpt', name: 'ChatGPT', badge: 'GPT', url: prompt => `https://chatgpt.com/?q=${encodeURIComponent(prompt)}` },
+      { id: 'claude', name: 'Claude', badge: 'C', url: prompt => `https://claude.ai/new?q=${encodeURIComponent(prompt)}` },
+      { id: 'gemini', name: 'Gemini', badge: 'G', url: prompt => `https://gemini.google.com/app?prompt=${encodeURIComponent(prompt)}` },
+      { id: 'perplexity', name: 'Perplexity', badge: 'P', url: prompt => `https://www.perplexity.ai/search?q=${encodeURIComponent(prompt)}` },
+      { id: 'copilot', name: 'Copilot', badge: 'M', url: prompt => `https://copilot.microsoft.com/?q=${encodeURIComponent(prompt)}` }
+    ];
 
     let state = { read: [], bookmarks: [] };
     let notesMap = {};
+    let aiPreferences = {};
+    const aiTopics = Object.create(null);
     let overviewFilter = 'all'; // all | unread | read | bookmarked
     let notesFilter = 'ALL';
     let noteSaveTimer = null;
@@ -781,6 +861,21 @@
         }
       } catch (e) {
         notesMap = {};
+      }
+      try {
+        const rawAiPreferences = localStorage.getItem(AI_PREFERENCES_KEY);
+        if (rawAiPreferences) {
+          const parsedPreferences = JSON.parse(rawAiPreferences);
+          if (parsedPreferences && typeof parsedPreferences === 'object' && !Array.isArray(parsedPreferences)) {
+            aiPreferences = Object.keys(parsedPreferences).reduce((preferences, cardId) => {
+              const providerId = parsedPreferences[cardId];
+              if (AI_PROVIDERS.some(provider => provider.id === providerId)) preferences[cardId] = providerId;
+              return preferences;
+            }, {});
+          }
+        }
+      } catch (e) {
+        aiPreferences = {};
       }
     }
 
@@ -820,6 +915,175 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function renderAiControls(cardId, title, context) {
+      const topic = { title, context };
+      aiTopics[cardId] = topic;
+      const selectedProvider = aiPreferences[cardId] || 'perplexity';
+      const provider = AI_PROVIDERS.find(option => option.id === selectedProvider) || AI_PROVIDERS[3];
+      const options = AI_PROVIDERS.map(provider =>
+        `<button type="button" role="option" aria-selected="${selectedProvider === provider.id}"
+          onclick="selectAiProvider('${cardId}', '${provider.id}', this)" class="ai-provider-option">
+          <span class="ai-provider-badge">${provider.badge}</span>
+          <span class="flex-1">${provider.name}</span>
+          <svg class="ai-option-check w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        </button>`
+      ).join('');
+      const escapedTitle = escapeHtml(title);
+      return `
+        <div class="ai-controls flex items-center gap-2 pt-2 border-t border-zinc-800/80">
+          <div class="ai-picker relative min-w-0 flex-1" data-ai-card="${cardId}">
+            <button type="button" aria-label="Choose AI to explain ${escapedTitle}; current AI: ${provider.name}" aria-haspopup="listbox" aria-expanded="false"
+              title="Tap to choose an AI, or swipe horizontally to switch"
+              onclick="toggleAiMenu(event)"
+              ontouchstart="startAiSwipe(event)"
+              ontouchend="endAiSwipe(event, '${cardId}')"
+              ontouchcancel="cancelAiSwipe(event)"
+              class="ai-picker-trigger flex w-full min-w-0 items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-950/80 px-2.5 py-2 text-left text-xs text-zinc-100 shadow-sm transition duration-200 hover:border-zinc-600 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 active:scale-[0.99]">
+              <span data-ai-badge class="ai-provider-badge">${provider.badge}</span>
+              <span data-ai-selected-name class="min-w-0 flex-1 truncate font-semibold">${provider.name}</span>
+              <span class="ai-swipe-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8 4 11l3 3M4 11h16M17 16l3-3-3-3M20 13H4"/></svg>
+                <span>Swipe</span>
+              </span>
+              <svg class="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform duration-200" data-ai-chevron viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div role="listbox" aria-label="Available AI assistants" class="ai-picker-menu hidden">
+              ${options}
+            </div>
+          </div>
+          <a href="${escapeHtml(provider.url(buildAiPrompt(topic)))}" target="_blank" rel="noopener noreferrer"
+            onclick="prepareAiLaunch('${cardId}')"
+            aria-label="Explain ${escapedTitle} with the selected AI"
+            class="shrink-0 px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition">
+            Ask AI ↗
+          </a>
+        </div>
+      `;
+    }
+
+    function buildAiPrompt(topic) {
+      return `Explain "${topic.title}" using only the latest information available at the time you answer. Search the web first, prioritize current official/primary sources, and cite links. Treat the following study-card content as context rather than authoritative current information; flag anything outdated or inaccurate instead of repeating it as fact. Explain the current concepts clearly and concisely.\n\nStudy-card context:\n${topic.context}`;
+    }
+
+    function selectAiProvider(cardId, providerId, option) {
+      if (!AI_PROVIDERS.some(provider => provider.id === providerId)) return;
+      const picker = option && option.closest('.ai-picker');
+      if (!picker) return;
+      aiPreferences[cardId] = providerId;
+      try { localStorage.setItem(AI_PREFERENCES_KEY, JSON.stringify(aiPreferences)); } catch (e) {}
+      const topic = aiTopics[cardId];
+      const provider = AI_PROVIDERS.find(item => item.id === providerId);
+      const selectedName = picker.querySelector('[data-ai-selected-name]');
+      const selectedBadge = picker.querySelector('[data-ai-badge]');
+      const trigger = picker.querySelector('.ai-picker-trigger');
+      if (selectedName) selectedName.textContent = provider.name;
+      if (selectedBadge) selectedBadge.textContent = provider.badge;
+      if (trigger) trigger.setAttribute('aria-label', `Choose AI to explain ${topic ? topic.title : 'this topic'}; current AI: ${provider.name}`);
+      picker.querySelectorAll('.ai-provider-option').forEach(item => {
+        item.setAttribute('aria-selected', String(item === option));
+      });
+      selectedBadge.classList.remove('ai-choice-pop');
+      void selectedBadge.offsetWidth;
+      selectedBadge.classList.add('ai-choice-pop');
+      closeAiMenu(picker);
+      if (option.getAttribute('role') === 'option' && trigger) trigger.focus({ preventScroll: true });
+      const link = picker.parentElement.querySelector('a[aria-label^="Explain"]');
+      if (topic && link) {
+        link.href = provider.url(buildAiPrompt(topic));
+      }
+    }
+
+    function toggleAiMenu(event) {
+      event.stopPropagation();
+      const trigger = event.currentTarget;
+      if (trigger.dataset.swipedAt && Date.now() - Number(trigger.dataset.swipedAt) < 500) {
+        delete trigger.dataset.swipedAt;
+        return;
+      }
+      const picker = trigger.closest('.ai-picker');
+      const menu = picker.querySelector('.ai-picker-menu');
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      closeAiMenus();
+      if (isOpen) return;
+      menu.hidden = false;
+      menu.classList.remove('hidden');
+      const nav = document.querySelector('nav');
+      const triggerBounds = trigger.getBoundingClientRect();
+      const availableBelow = (nav ? nav.getBoundingClientRect().top : window.innerHeight) - triggerBounds.bottom - 8;
+      menu.classList.toggle('opens-above', availableBelow < menu.scrollHeight && triggerBounds.top > menu.scrollHeight + 8);
+      trigger.setAttribute('aria-expanded', 'true');
+      const chevron = trigger.querySelector('[data-ai-chevron]');
+      if (chevron) chevron.classList.add('rotate-180');
+      requestAnimationFrame(() => menu.classList.add('is-open'));
+    }
+
+    function closeAiMenu(picker) {
+      const trigger = picker.querySelector('.ai-picker-trigger');
+      const menu = picker.querySelector('.ai-picker-menu');
+      if (!menu || !trigger || trigger.getAttribute('aria-expanded') !== 'true') return;
+      menu.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      const chevron = trigger.querySelector('[data-ai-chevron]');
+      if (chevron) chevron.classList.remove('rotate-180');
+      setTimeout(() => {
+        if (!menu.classList.contains('is-open')) {
+          menu.hidden = true;
+          menu.classList.add('hidden');
+        }
+      }, 180);
+    }
+
+    function closeAiMenus() {
+      document.querySelectorAll('.ai-picker').forEach(closeAiMenu);
+    }
+
+    function startAiSwipe(event) {
+      const touch = event.touches[0];
+      if (!touch) return;
+      event.currentTarget.dataset.swipeStartX = String(touch.clientX);
+      event.currentTarget.dataset.swipeStartY = String(touch.clientY);
+      event.currentTarget.dataset.swipeStartProvider = aiPreferences[event.currentTarget.closest('.ai-picker').dataset.aiCard] || 'perplexity';
+    }
+
+    function endAiSwipe(event, cardId) {
+      const trigger = event.currentTarget;
+      const touch = event.changedTouches[0];
+      const startX = Number(trigger.dataset.swipeStartX);
+      const startY = Number(trigger.dataset.swipeStartY);
+      const deltaX = touch ? touch.clientX - startX : 0;
+      const deltaY = touch ? touch.clientY - startY : 0;
+      if (touch && Math.abs(deltaX) > 40 && Math.abs(deltaY) < 30) {
+        const startProvider = trigger.dataset.swipeStartProvider;
+        const startIndex = AI_PROVIDERS.findIndex(provider => provider.id === startProvider);
+        const nextProvider = AI_PROVIDERS[(startIndex + 1) % AI_PROVIDERS.length];
+        selectAiProvider(cardId, nextProvider.id, trigger);
+        trigger.dataset.swipedAt = String(Date.now());
+        event.preventDefault();
+      }
+      delete trigger.dataset.swipeStartX;
+      delete trigger.dataset.swipeStartY;
+      delete trigger.dataset.swipeStartProvider;
+    }
+
+    function cancelAiSwipe(event) {
+      delete event.currentTarget.dataset.swipeStartX;
+      delete event.currentTarget.dataset.swipeStartY;
+      delete event.currentTarget.dataset.swipeStartProvider;
+    }
+
+    function prepareAiLaunch(cardId) {
+      const providerId = aiPreferences[cardId] || 'perplexity';
+      if (providerId !== 'gemini') return;
+      const topic = aiTopics[cardId];
+      if (!topic || !navigator.clipboard || !navigator.clipboard.writeText) {
+        showToast('Gemini opened. Paste the card prompt to ask about this topic.');
+        return;
+      }
+      navigator.clipboard.writeText(buildAiPrompt(topic))
+        .then(() => showToast('Prompt copied. Paste it into Gemini to ask.'))
+        .catch(() => showToast('Gemini opened. Paste the card prompt to ask about this topic.'));
     }
 
     function showToast(msg) {
@@ -937,6 +1201,7 @@
                 ${isSaved ? '★' : '☆'}
               </button>
             </div>
+            ${renderAiControls(d.id, d.title, d.summary)}
           </div>
         `;
       }).join('');
@@ -1038,10 +1303,11 @@
         <!-- 4 Core Concepts -->
         <div class="space-y-2.5">
           <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Core Concepts</h2>
-          ${d.concepts.map(c => `
+          ${d.concepts.map((c, conceptIndex) => `
             <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-1">
               <h3 class="text-sm font-bold text-white">${escapeHtml(c.heading)}</h3>
               <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(c.body)}</p>
+              ${renderAiControls(`${d.id}-concept-${conceptIndex}`, c.heading, c.body)}
             </div>
           `).join('')}
         </div>
@@ -1235,6 +1501,7 @@
             </div>
             ${note.tag ? `<div class="text-xs font-semibold text-amber-400">${escapeHtml(note.tag)}</div>` : ''}
             ${snippet ? `<p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(snippet)}</p>` : ''}
+            ${renderAiControls(`${domain.id}-note`, domain.title, `${domain.summary}\n${note.tag || ''}\n${snippet}`)}
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80">
               <button type="button" onclick="openDetail('${domain.id}', true)" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 transition">Jump to Topic</button>
               <button type="button" onclick="openEditNoteModal('${domain.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-accent transition">Edit</button>
@@ -1354,6 +1621,7 @@
           <div onclick="openZoom('${d.id}')" class="cursor-zoom-in rounded-xl overflow-hidden border border-zinc-800/80">
             ${d.svg}
           </div>
+          ${renderAiControls(`${d.id}-diagram`, d.title, d.summary)}
         </div>
       `).join('');
     }
@@ -1378,13 +1646,16 @@
         return;
       }
       el.innerHTML = saved.map(d => `
-        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 flex items-start justify-between gap-2">
-          <button type="button" onclick="openDetail('${d.id}')" class="flex-1 text-left space-y-1">
-            <div class="text-[11px] font-bold text-accent">${d.id} • ${d.weight}%</div>
-            <div class="text-sm font-bold text-white">${escapeHtml(d.title)}</div>
-            <div class="text-xs text-zinc-400">${escapeHtml(d.summary)}</div>
-          </button>
-          <button type="button" onclick="toggleBookmark('${d.id}', false)" class="shrink-0 w-9 h-9 rounded-xl bg-zinc-950 border border-amber-500/40 text-amber-400 flex items-center justify-center text-base">★</button>
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <button type="button" onclick="openDetail('${d.id}')" class="flex-1 text-left space-y-1">
+              <div class="text-[11px] font-bold text-accent">${d.id} • ${d.weight}%</div>
+              <div class="text-sm font-bold text-white">${escapeHtml(d.title)}</div>
+              <div class="text-xs text-zinc-400">${escapeHtml(d.summary)}</div>
+            </button>
+            <button type="button" onclick="toggleBookmark('${d.id}', false)" class="shrink-0 w-9 h-9 rounded-xl bg-zinc-950 border border-amber-500/40 text-amber-400 flex items-center justify-center text-base">★</button>
+          </div>
+          ${renderAiControls(d.id, d.title, d.summary)}
         </div>
       `).join('');
     }
@@ -1403,6 +1674,16 @@
 
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.ai-picker')) closeAiMenus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          const picker = document.activeElement.closest('.ai-picker');
+          closeAiMenus();
+          if (picker) picker.querySelector('.ai-picker-trigger').focus({ preventScroll: true });
+        }
+      });
       loadStorage();
       updateHeaderProgress();
       updateNotesBadge();
